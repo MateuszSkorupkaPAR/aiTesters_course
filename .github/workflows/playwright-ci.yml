@@ -65,10 +65,10 @@ jobs:
         run: npm test
 
       - name: Upload Playwright report
-        if: always()
+        if: success() || failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ github.run_id }}-${{ github.run_attempt }}
           path: playwright-report-ci/
           if-no-files-found: warn
           # Retain reports for 14 days for debugging recent CI failures.
