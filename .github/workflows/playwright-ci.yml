@@ -71,4 +71,5 @@ jobs:
           name: playwright-report
           path: playwright-report-ci/
           if-no-files-found: warn
-          retention-days: 30
+          # Retain reports for 14 days for debugging recent CI failures.
+          retention-days: 14
