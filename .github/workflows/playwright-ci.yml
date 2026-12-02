@@ -29,14 +29,15 @@ jobs:
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Wait for Rolnopol
+      - name: Wait for Rolnopol health check
         run: |
           for i in {1..30}; do
-            if curl --fail --silent http://localhost:3000 > /dev/null; then
+            if curl --fail --silent http://localhost:3000/api/v1/healthcheck > /dev/null; then
               exit 0
             fi
             sleep 2
           done
+          echo "Rolnopol did not become healthy in time"
           exit 1
 
       - name: Run tests
