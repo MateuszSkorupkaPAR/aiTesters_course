@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { BasePage } from "./base-page";
-import { Routes } from "../data/constants/routes";
+
+export const DOCS_URL = "/docs.html";
 
 /**
  * Page Object for the documentation page (`/docs.html`).
@@ -13,7 +14,7 @@ export class DocsPage extends BasePage {
   readonly content: Locator;
 
   constructor(page: Page) {
-    super(page, Routes.docs);
+    super(page, DOCS_URL);
     this.container = page.getByTestId("docs-container");
     this.header = page.getByTestId("docs-header");
     this.sidebar = page.getByTestId("docs-sidebar");

@@ -1,10 +1,11 @@
 import { expect, test } from "@playwright/test";
 import { uniqueEmail } from "../src/helpers/unique-email";
-import { DocsPage } from "../src/pages/docs-page";
-import { HomePage } from "../src/pages/home-page";
-import { LoginPage } from "../src/pages/login-page";
-import { RegisterPage } from "../src/pages/register-page";
-import { SwaggerPage } from "../src/pages/swagger-page";
+import { DOCS_URL, DocsPage } from "../src/pages/docs-page";
+import { HOME_URL, HomePage } from "../src/pages/home-page";
+import { LOGIN_URL, LoginPage } from "../src/pages/login-page";
+import { PROFILE_URL, ProfilePage } from "../src/pages/profile-page";
+import { REGISTER_URL, RegisterPage } from "../src/pages/register-page";
+import { SWAGGER_URL, SwaggerPage } from "../src/pages/swagger-page";
 
 test("has title", { tag: ["@smoke"] }, async ({ page }) => {
   // Arrange
@@ -26,7 +27,7 @@ test("login link", { tag: ["@smoke", "@auth"] }, async ({ page }) => {
   await homePage.clickLoginLink();
 
   // Assert
-  await expect(page).toHaveURL(/login\.html/);
+  await expect(page).toHaveURL(LOGIN_URL);
   await expect(page).toHaveTitle(/Login - Rolnopol/);
 });
 
@@ -50,6 +51,40 @@ test.describe("Login page", () => {
       await expect(loginPage.passwordInput).toBeVisible();
       await expect(loginPage.submitButton).toBeVisible();
       await expect(loginPage.registerLink).toBeVisible();
+    },
+  );
+});
+
+test.describe("Login", () => {
+  test(
+    "logs in, displays profile sections, and logs out",
+    { tag: ["@e2e", "@auth"] },
+    async ({ page }) => {
+      test.setTimeout(35 * 1000);
+
+      // Arrange
+      const loginPage = new LoginPage(page);
+      const profilePage = new ProfilePage(page);
+
+      // Act
+      await loginPage.goto();
+      await loginPage.login("emptyuser@rolnopol.demo.pl", "demoPass123");
+
+      // Assert successful login and loaded profile sections.
+      await expect(page).toHaveURL(PROFILE_URL, { timeout: 30 * 1000 });
+      await expect(page).toHaveTitle(/Profile - Rolnopol/);
+      await expect(profilePage.profileInformationHeading).toBeVisible({
+        timeout: 30 * 1000,
+      });
+      await expect(profilePage.updateProfileHeading).toBeVisible();
+      await expect(profilePage.dangerZoneHeading).toBeVisible();
+
+      // Act
+      await profilePage.logout();
+
+      // Assert logout redirects to home.
+      await expect(page).toHaveURL(HOME_URL, { timeout: 30 * 1000 });
+      await expect(page).toHaveTitle(/Rolnopol/);
     },
   );
 });
@@ -146,7 +181,7 @@ test.describe("Registration", () => {
       );
 
       // A successful registration redirects the user to the login page.
-      await expect(page).toHaveURL(/login\.html/, { timeout: 30 * 1000 });
+      await expect(page).toHaveURL(LOGIN_URL, { timeout: 30 * 1000 });
       await expect(page).toHaveTitle(/Login - Rolnopol/);
     },
   );
@@ -162,7 +197,11 @@ test.describe("Registration negative scenarios", () => {
       await registerPage.goto();
 
       // Act
-      await registerPage.register("not-an-email", "TestPass123", "Copilot Tester");
+      await registerPage.register(
+        "not-an-email",
+        "TestPass123",
+        "Copilot Tester",
+      );
 
       // Assert
       await expect(registerPage.emailError).toBeVisible();
@@ -172,7 +211,7 @@ test.describe("Registration negative scenarios", () => {
 
       // The form must not submit while the email is invalid.
       await expect(registerPage.successBanner).not.toBeVisible();
-      await expect(page).toHaveURL(/register\.html/);
+      await expect(page).toHaveURL(REGISTER_URL);
     },
   );
 
@@ -196,7 +235,7 @@ test.describe("Registration negative scenarios", () => {
       );
 
       await expect(registerPage.successBanner).not.toBeVisible();
-      await expect(page).toHaveURL(/register\.html/);
+      await expect(page).toHaveURL(REGISTER_URL);
     },
   );
 
@@ -220,7 +259,7 @@ test.describe("Registration negative scenarios", () => {
       );
 
       await expect(registerPage.successBanner).not.toBeVisible();
-      await expect(page).toHaveURL(/register\.html/);
+      await expect(page).toHaveURL(REGISTER_URL);
     },
   );
 });
@@ -237,6 +276,7 @@ test.describe("Documentation page", () => {
       await docsPage.goto();
 
       // Assert
+      await expect(page).toHaveURL(DOCS_URL);
       await expect(page).toHaveTitle(/Documentation - Rolnopol/);
 
       await expect(docsPage.container).toBeVisible();
@@ -260,6 +300,7 @@ test.describe("Swagger page", () => {
       await swaggerPage.goto();
 
       // Assert
+      await expect(page).toHaveURL(SWAGGER_URL);
       await expect(page).toHaveTitle(/Rolnopol - Swagger/);
 
       await expect(swaggerPage.frame).toBeVisible();

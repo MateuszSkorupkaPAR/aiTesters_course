@@ -1,4 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
+import "dotenv/config";
+
+const baseURL = process.env.BASE_URL;
+
+if (!baseURL) {
+  throw new Error("BASE_URL is not set. Add it to your .env file.");
+}
 
 export default defineConfig({
   testDir: "./tests",
@@ -12,7 +19,7 @@ export default defineConfig({
     : [["html", { open: "never" }]],
   use: {
     trace: "on",
-    baseURL: "http://localhost:3000",
+    baseURL,
   },
 
   projects: [

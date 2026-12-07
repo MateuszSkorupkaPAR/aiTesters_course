@@ -13,3 +13,8 @@ node_modules/
 # Temporary AI files
 .ai-temp/
 
+# Local environment variables
+.env
+.env.*
+!.env.example
+

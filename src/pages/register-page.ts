@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { BasePage } from "./base-page";
-import { Routes } from "../data/constants/routes";
+
+export const REGISTER_URL = "/register.html";
 
 /**
  * Page Object for the registration page (`/register.html`).
@@ -20,7 +21,7 @@ export class RegisterPage extends BasePage {
   readonly passwordError: Locator;
 
   constructor(page: Page) {
-    super(page, Routes.register);
+    super(page, REGISTER_URL);
     this.container = page.getByTestId("register-container");
     this.form = page.getByTestId("register-form");
     this.subtitle = page.getByTestId("register-subtitle");
@@ -44,7 +45,11 @@ export class RegisterPage extends BasePage {
     );
   }
 
-  async fillRegistrationForm(email: string, password: string, displayName?: string) {
+  async fillRegistrationForm(
+    email: string,
+    password: string,
+    displayName?: string,
+  ) {
     await this.emailInput.fill(email);
     if (displayName !== undefined) {
       await this.displayNameInput.fill(displayName);

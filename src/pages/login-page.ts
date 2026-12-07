@@ -1,6 +1,7 @@
 import type { Locator, Page } from "@playwright/test";
 import { BasePage } from "./base-page";
-import { Routes } from "../data/constants/routes";
+
+export const LOGIN_URL = "/login.html";
 
 /**
  * Page Object for the login page (`/login.html`).
@@ -15,7 +16,7 @@ export class LoginPage extends BasePage {
   readonly registerLink: Locator;
 
   constructor(page: Page) {
-    super(page, Routes.login);
+    super(page, LOGIN_URL);
     this.container = page.getByTestId("login-container");
     this.form = page.getByTestId("login-form");
     this.subtitle = page.getByTestId("login-subtitle");
