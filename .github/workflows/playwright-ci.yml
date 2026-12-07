@@ -8,6 +8,9 @@ on:
 
 jobs:
   test:
+    environment: dev
+    env:
+      BASE_URL: ${{ vars.BASE_URL }}
     runs-on: ubuntu-latest
 
     services:
@@ -56,7 +59,7 @@ jobs:
       - name: Wait for Rolnopol health check
         run: |
           for i in {1..30}; do
-            if curl --fail --silent http://localhost:3000/api/v1/healthcheck > /dev/null; then
+            if curl --fail --silent "${BASE_URL%/}/api/v1/healthcheck" > /dev/null; then
               exit 0
             fi
             sleep 2
