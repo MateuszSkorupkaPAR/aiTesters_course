@@ -11,6 +11,8 @@ jobs:
     environment: dev
     env:
       BASE_URL: ${{ vars.BASE_URL }}
+      USER_EMAIL: ${{ secrets.USER_EMAIL }}
+      USER_PASSWORD: ${{ secrets.USER_PASSWORD }}
     runs-on: ubuntu-latest
 
     services:

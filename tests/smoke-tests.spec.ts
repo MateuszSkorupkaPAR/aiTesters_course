@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { uniqueEmail } from "../src/helpers/unique-email";
+import { createUser } from "../src/models/user-factory";
 import { DOCS_URL, DocsPage } from "../src/pages/docs-page";
 import { HOME_URL, HomePage } from "../src/pages/home-page";
 import { LOGIN_URL, LoginPage } from "../src/pages/login-page";
@@ -63,12 +64,13 @@ test.describe("Login", () => {
       test.setTimeout(35 * 1000);
 
       // Arrange
+      const user = createUser();
       const loginPage = new LoginPage(page);
       const profilePage = new ProfilePage(page);
 
       // Act
       await loginPage.goto();
-      await loginPage.login("emptyuser@rolnopol.demo.pl", "demoPass123");
+      await loginPage.login(user.email, user.password);
 
       // Assert successful login and loaded profile sections.
       await expect(page).toHaveURL(PROFILE_URL, { timeout: 30 * 1000 });
